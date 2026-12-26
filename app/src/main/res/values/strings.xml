@@ -1,15 +1,5 @@
 <resources>
-    <string name="app_name">SegmentIQ AI</string>
-    <string name="app_tagline">Customer Segmentation &amp; BI Platform</string>
-    <string name="nav_overview">Overview</string>
-    <string name="nav_customer_analytics">Customer Analytics</string>
-    <string name="nav_upload_dataset">Upload Dataset</string>
-    <string name="nav_data_cleaning">Data Cleaning</string>
-    <string name="nav_segmentation">Segmentation</string>
-    <string name="nav_segment_insights">Segment Insights</string>
-    <string name="nav_marketing_intelligence">Marketing Intelligence</string>
-    <string name="nav_reports">Reports</string>
-    <string name="nav_analysis_history">Analysis History</string>
-    <string name="nav_settings">Settings</string>
-    <string name="firebase_ai_notice">AI narrative insights require Firebase. Showing a clearly labeled sample executive preview alongside real rule-based cluster recommendations.</string>
+    <string name="app_name">LoanWise AI</string>
+    <string name="app_tagline">Intelligent Loan Risk Analysis Platform</string>
+    <string name="educational_disclaimer">Educational demonstration only. Outputs are generated from a synthetic dataset and must not be used for real lending approvals, rejections, or financial decisions.</string>
 </resources>

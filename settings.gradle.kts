@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "SegmentIQ AI"
+rootProject.name = "LoanWise AI"
 
 include(":app")

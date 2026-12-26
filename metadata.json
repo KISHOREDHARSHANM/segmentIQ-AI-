@@ -1,6 +1,6 @@
 {
-  "name": "SegmentIQ AI",
-  "description": "AI-Powered Customer Segmentation and Business Intelligence Platform with real K-Means clustering, data cleaning, visual analytics, marketing insights, and report export.",
+  "name": "LoanWise AI",
+  "description": "Educational loan risk analysis platform featuring real Logistic Regression and Decision Tree Classifier models, synthetic demonstration dataset, model comparison metrics, SQLite assessment history, CSV export, and a companion Python FastAPI Scikit-learn backend.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

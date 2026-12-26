@@ -3,6 +3,6 @@
     <item
         android:width="66dp"
         android:height="66dp"
-        android:drawable="@drawable/ic_segmentiq_mark_1798301371915"
+        android:drawable="@drawable/ic_loanwise_mark"
         android:gravity="center" />
 </layer-list>

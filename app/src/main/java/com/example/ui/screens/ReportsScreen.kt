@@ -33,68 +33,55 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.export.ReportExporter
-import com.example.model.AppRoute
-import com.example.model.AppSettings
-import com.example.ui.MainUiState
-import com.example.ui.components.DashboardCard
-import com.example.ui.components.InfoBanner
-import com.example.ui.components.SectionHeader
+import com.example.data.db.AssessmentEntity
+import com.example.export.LoanCsvExporter
+import com.example.ui.LoanWiseUiState
+import com.example.ui.components.EducationalDisclaimerBanner
+import com.example.ui.components.FinCard
+import com.example.ui.components.SectionTitle
+import com.example.ui.theme.AccentTeal
 import com.example.ui.theme.PrimaryNavy
-import com.example.ui.theme.PrimaryTeal
-import com.example.ui.theme.SecondaryBlue
-import com.example.ui.theme.StatusSuccess
-import java.text.SimpleDateFormat
-import java.util.Date
+import com.example.ui.theme.RiskLowGreen
 import java.util.Locale
 
 @Composable
 fun ReportsScreen(
-    state: MainUiState,
-    settings: AppSettings,
-    onShareCsv: (Boolean) -> Unit,
-    onSharePdf: () -> Unit,
-    buildAssignmentsCsvBytes: () -> ByteArray?,
-    buildSummaryCsvBytes: () -> ByteArray?,
-    buildPdfBytes: () -> ByteArray?,
-    onNavigate: (AppRoute) -> Unit
+    state: LoanWiseUiState,
+    history: List<AssessmentEntity>,
+    historyCsvBytes: () -> ByteArray,
+    modelsCsvBytes: () -> ByteArray?,
+    pdfBytes: () -> ByteArray?,
+    onShareCsv: () -> Unit,
+    onSharePdf: () -> Unit
 ) {
     val context = LocalContext.current
-    val result = state.segmentationResult
-    var saveFeedback by remember { mutableStateOf<String?>(null) }
+    var feedback by remember { mutableStateOf<String?>(null) }
 
-    val saveAssignmentsLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("text/csv")
-    ) { uri ->
+    val saveHistoryCsv = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri != null) {
-            val bytes = buildAssignmentsCsvBytes() ?: return@rememberLauncherForActivityResult
-            saveFeedback = ReportExporter.writeToUri(context, uri, bytes).fold(
-                onSuccess = { "Saved customer segment assignments CSV." },
-                onFailure = { "Save failed: ${it.message}" }
+            feedback = LoanCsvExporter.writeToUri(context, uri, historyCsvBytes()).fold(
+                onSuccess = { "Saved assessment history CSV (${history.size} records)." },
+                onFailure = { "Export failed: ${it.message}" }
             )
         }
     }
 
-    val saveSummaryLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("text/csv")
-    ) { uri ->
+    val saveModelsCsv = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri != null) {
-            val bytes = buildSummaryCsvBytes() ?: return@rememberLauncherForActivityResult
-            saveFeedback = ReportExporter.writeToUri(context, uri, bytes).fold(
-                onSuccess = { "Saved segment summaries CSV." },
-                onFailure = { "Save failed: ${it.message}" }
+            val bytes = modelsCsvBytes() ?: return@rememberLauncherForActivityResult
+            feedback = LoanCsvExporter.writeToUri(context, uri, bytes).fold(
+                onSuccess = { "Saved ML model evaluation metrics CSV." },
+                onFailure = { "Export failed: ${it.message}" }
             )
         }
     }
 
-    val savePdfLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/pdf")
-    ) { uri ->
+    val savePdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
         if (uri != null) {
-            val bytes = buildPdfBytes() ?: return@rememberLauncherForActivityResult
-            saveFeedback = ReportExporter.writeToUri(context, uri, bytes).fold(
-                onSuccess = { "Saved styled PDF analytical report." },
-                onFailure = { "Save failed: ${it.message}" }
+            val bytes = pdfBytes() ?: return@rememberLauncherForActivityResult
+            feedback = LoanCsvExporter.writeToUri(context, uri, bytes).fold(
+                onSuccess = { "Saved styled PDF educational report." },
+                onFailure = { "Export failed: ${it.message}" }
             )
         }
     }
@@ -107,44 +94,66 @@ fun ReportsScreen(
     ) {
         item { Spacer(Modifier.height(4.dp)) }
 
-        if (result == null) {
-            item {
-                DashboardCard {
-                    Column(modifier = Modifier.padding(20.dp)) {
-                        InfoBanner("Complete a segmentation run first to export customer assignments (CSV), segment summaries (CSV), styled PDF reports, or print directly.")
-                        Spacer(Modifier.height(14.dp))
-                        Button(
-                            onClick = { onNavigate(if (state.parsedDataset == null) AppRoute.UPLOAD_DATASET else AppRoute.SEGMENTATION) },
-                            colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
-                            modifier = Modifier.fillMaxWidth().height(48.dp)
-                        ) {
-                            Text(if (state.parsedDataset == null) "Upload Dataset" else "Run Segmentation")
-                        }
-                    }
-                }
-            }
-            return@LazyColumn
+        item {
+            EducationalDisclaimerBanner(
+                text = "Every exported CSV and PDF includes an explicit educational disclaimer marking outputs as synthetic demonstration scores."
+            )
         }
 
-        saveFeedback?.let { msg ->
-            item { InfoBanner(msg, accentColor = StatusSuccess) }
+        feedback?.let { msg ->
+            item { EducationalDisclaimerBanner(text = msg, isAmber = false) }
         }
 
         item {
-            DashboardCard {
+            FinCard {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SectionHeader(
-                        title = "Export & Print Reports",
-                        subtitle = "Generate real files directly from your clustering output"
+                    SectionTitle(
+                        title = "CSV Exports",
+                        subtitle = "Download structured records or share directly"
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Button(
-                            onClick = { savePdfLauncher.launch("segmentiq_report_${result.k}_clusters.pdf") },
+                            onClick = { saveHistoryCsv.launch("loanwise_assessments.csv") },
                             colors = ButtonDefaults.buttonColors(containerColor = PrimaryNavy),
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                                .testTag("export_pdf_button")
+                            modifier = Modifier.weight(1f).height(48.dp).testTag("export_history_csv_button")
+                        ) {
+                            Icon(Icons.Outlined.Description, contentDescription = null)
+                            Spacer(Modifier.width(6.dp))
+                            Text("History CSV")
+                        }
+                        OutlinedButton(
+                            onClick = onShareCsv,
+                            modifier = Modifier.weight(1f).height(48.dp).testTag("share_history_csv_button")
+                        ) {
+                            Icon(Icons.Outlined.Share, contentDescription = null)
+                            Spacer(Modifier.width(6.dp))
+                            Text("Share CSV")
+                        }
+                    }
+                    OutlinedButton(
+                        onClick = { saveModelsCsv.launch("loanwise_model_metrics.csv") },
+                        enabled = state.trainingSummary != null,
+                        modifier = Modifier.fillMaxWidth().height(48.dp).testTag("export_models_csv_button")
+                    ) {
+                        Text("Save Model Comparison Metrics CSV")
+                    }
+                }
+            }
+        }
+
+        item {
+            FinCard {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SectionTitle(
+                        title = "PDF Summary & Printing",
+                        subtitle = "Formatted report containing metrics, disclaimer, and history"
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Button(
+                            onClick = { savePdf.launch("loanwise_educational_report.pdf") },
+                            enabled = state.trainingSummary != null,
+                            colors = ButtonDefaults.buttonColors(containerColor = AccentTeal),
+                            modifier = Modifier.weight(1f).height(48.dp).testTag("export_pdf_report_button")
                         ) {
                             Icon(Icons.Outlined.PictureAsPdf, contentDescription = null)
                             Spacer(Modifier.width(6.dp))
@@ -152,106 +161,36 @@ fun ReportsScreen(
                         }
                         OutlinedButton(
                             onClick = onSharePdf,
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                                .testTag("share_pdf_button")
+                            enabled = state.trainingSummary != null,
+                            modifier = Modifier.weight(1f).height(48.dp).testTag("share_pdf_report_button")
                         ) {
-                            Icon(Icons.Outlined.Share, contentDescription = null)
-                            Spacer(Modifier.width(6.dp))
                             Text("Share PDF")
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(
-                            onClick = { saveAssignmentsLauncher.launch("segmentiq_assignments.csv") },
-                            colors = ButtonDefaults.buttonColors(containerColor = PrimaryTeal),
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                                .testTag("export_assignments_csv_button")
-                        ) {
-                            Icon(Icons.Outlined.Description, contentDescription = null)
-                            Spacer(Modifier.width(6.dp))
-                            Text("Assignments CSV")
-                        }
-                        OutlinedButton(
-                            onClick = { onShareCsv(false) },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                                .testTag("share_csv_button")
-                        ) {
-                            Text("Share CSV")
-                        }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedButton(
-                            onClick = { saveSummaryLauncher.launch("segmentiq_summary.csv") },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                                .testTag("export_summary_csv_button")
-                        ) {
-                            Text("Summary CSV")
-                        }
-                        OutlinedButton(
-                            onClick = {
-                                ReportExporter.printReport(
-                                    context = context,
-                                    result = result,
-                                    cleaned = state.cleanedDataset,
-                                    currencySymbol = settings.currencySymbol
-                                )
-                            },
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                                .testTag("print_report_button")
-                        ) {
-                            Icon(Icons.Outlined.Print, contentDescription = null)
-                            Spacer(Modifier.width(6.dp))
-                            Text("Print Report")
-                        }
+                    OutlinedButton(
+                        onClick = {
+                            pdfBytes()?.let { LoanCsvExporter.printPdf(context, it) }
+                        },
+                        enabled = state.trainingSummary != null,
+                        modifier = Modifier.fillMaxWidth().height(48.dp).testTag("print_report_button")
+                    ) {
+                        Icon(Icons.Outlined.Print, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text("Print Educational Report")
                     }
                 }
             }
         }
 
-        val dateFmt = SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.US)
-        item {
-            DashboardCard {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SectionHeader(
-                        title = "Executive Report Preview",
-                        subtitle = dateFmt.format(Date(result.timestampMillis))
-                    )
-                    Text("Analysis: ${result.analysisName}", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                    Text("Dataset: ${result.datasetName} (${result.totalCustomers} customers)", style = MaterialTheme.typography.bodySmall)
-                    Text("Engine: ${result.engineSource}", style = MaterialTheme.typography.bodySmall, color = SecondaryBlue)
-                    Text(
-                        "Metrics: K=${result.k} (Rec: ${result.recommendedK}) • Silhouette ${String.format(Locale.US, "%.3f", result.silhouetteScore)} • Inertia ${String.format(Locale.US, "%.1f", result.inertia)} • Iterations ${result.iterationsRun}",
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    Text(
-                        "Features: ${result.usedFeatures.joinToString(", ")} • StandardScaler: ${if (result.normalized) "On" else "Off"}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    state.cleanedDataset?.let { cleaned ->
-                        Text(
-                            "Preprocessing: ${cleaned.originalRowCount} -> ${cleaned.rowCount} rows | ${cleaned.duplicatesRemoved} duplicates removed | ${cleaned.missingCellsHandled} missing handled | ${cleaned.outliersHandled} outliers handled",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Spacer(Modifier.height(4.dp))
-                    Text("Segments Included:", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                    result.segments.forEach { seg ->
-                        Text(
-                            "• ${seg.name}: ${seg.customerCount} customers (${String.format(Locale.US, "%.1f%%", seg.percentage)}) — ${seg.ruleExplanation}",
-                            style = MaterialTheme.typography.bodySmall
-                        )
+        state.trainingSummary?.let { s ->
+            item {
+                FinCard {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        SectionTitle(title = "Export Summary Preview", subtitle = s.engineSource)
+                        Text("• Demonstration dataset records: ${s.totalRecords} (${s.trainRecords} train / ${s.testRecords} test)", style = MaterialTheme.typography.bodySmall)
+                        Text("• Logistic Regression: Acc ${String.format(Locale.US, "%.1f%%", s.logisticRegression.accuracy * 100)} | ROC-AUC ${String.format(Locale.US, "%.3f", s.logisticRegression.rocAuc)}", style = MaterialTheme.typography.bodySmall)
+                        Text("• Decision Tree: Acc ${String.format(Locale.US, "%.1f%%", s.decisionTree.accuracy * 100)} | ROC-AUC ${String.format(Locale.US, "%.3f", s.decisionTree.rocAuc)}", style = MaterialTheme.typography.bodySmall)
+                        Text("• Saved applicant assessments included: ${history.size}", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold, color = RiskLowGreen)
                     }
                 }
             }

@@ -2,54 +2,39 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Exact SEGMENTIQ AI Design System Palette
-val PrimaryNavy = Color(0xFF193B55)
-val PrimaryNavyLight = Color(0xFF285272)
-val PrimaryNavyContainer = Color(0xFFE6EDF3)
+// LoanWise AI Fintech Palette (Deep Navy + Teal Accent + White & Light Grey)
+val PrimaryNavy = Color(0xFF0F2742)
+val PrimaryNavyLight = Color(0xFF1E3F66)
+val PrimaryNavyContainer = Color(0xFFE6ECF3)
 
-val PrimaryTeal = Color(0xFF168C87)
-val PrimaryTealLight = Color(0xFF23ABA5)
-val PrimaryTealContainer = Color(0xFFE0F3F2)
+val AccentTeal = Color(0xFF149A8E)
+val AccentTealLight = Color(0xFF20B5A7)
+val AccentTealContainer = Color(0xFFE0F5F2)
 
-val SecondaryBlue = Color(0xFF4F75C2)
-val SecondaryBlueContainer = Color(0xFFE8EEF9)
+val SecondaryBlue = Color(0xFF4A78C2)
+val SecondaryBlueContainer = Color(0xFFE9F0FA)
 
-val AccentPurple = Color(0xFF8270C9)
-val AccentPurpleContainer = Color(0xFFEEEBFA)
-
-val BackgroundLight = Color(0xFFF7F9FC)
+val BackgroundLight = Color(0xFFF5F7FA)
 val CardWhite = Color(0xFFFFFFFF)
-val SurfaceMuted = Color(0xFFF0F4F8)
+val SurfaceMuted = Color(0xFFEDF1F5)
 
-val TextPrimary = Color(0xFF202B38)
-val TextSecondary = Color(0xFF778391)
-val BorderSubtle = Color(0xFFE5EAF0)
+val TextCharcoal = Color(0xFF1C2430)
+val TextSecondary = Color(0xFF647080)
+val BorderSubtle = Color(0xFFE2E8F0)
 
-val StatusSuccess = Color(0xFF23966A)
-val StatusSuccessContainer = Color(0xFFE4F4ED)
+val RiskLowGreen = Color(0xFF1E8E63)
+val RiskLowContainer = Color(0xFFE3F5EC)
 
-val StatusWarning = Color(0xFFDDA23A)
-val StatusWarningContainer = Color(0xFFFBF3E2)
+val RiskModerateAmber = Color(0xFFD08E23)
+val RiskModerateContainer = Color(0xFFFDF3E1)
 
-val StatusDanger = Color(0xFFD95C5C)
-val StatusDangerContainer = Color(0xFFFAE8E8)
+val RiskHighCoral = Color(0xFFC94A4A)
+val RiskHighContainer = Color(0xFFFCEAEA)
 
-// Ordered palette for cluster series (consistent across all charts & badges)
-val SegmentPalette = listOf(
-    PrimaryTeal,     // #168C87
-    SecondaryBlue,   // #4F75C2
-    AccentPurple,    // #8270C9
-    StatusWarning,   // #DDA23A
-    StatusDanger,    // #D95C5C
-    PrimaryNavy,     // #193B55
-    StatusSuccess,   // #23966A
-    Color(0xFF3E92CC)
-)
-
-// Semantic dark mode colors (used if user switches theme in Settings)
-val BackgroundDark = Color(0xFF0F1722)
-val CardDark = Color(0xFF172230)
-val SurfaceMutedDark = Color(0xFF1F2D3F)
+// Dark mode palette
+val BackgroundDark = Color(0xFF0B1420)
+val CardDark = Color(0xFF132030)
+val SurfaceMutedDark = Color(0xFF1B2C40)
 val TextPrimaryDark = Color(0xFFECF1F7)
-val TextSecondaryDark = Color(0xFF9AA8B8)
-val BorderDark = Color(0xFF2A3B4E)
+val TextSecondaryDark = Color(0xFF98A7B8)
+val BorderDark = Color(0xFF26384E)

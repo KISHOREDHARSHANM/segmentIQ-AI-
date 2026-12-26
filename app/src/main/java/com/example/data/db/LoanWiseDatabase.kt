@@ -6,23 +6,23 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 
 @Database(
-    entities = [AnalysisEntity::class],
+    entities = [AssessmentEntity::class],
     version = 1,
     exportSchema = false
 )
-abstract class SegmentIQDatabase : RoomDatabase() {
-    abstract fun analysisDao(): AnalysisDao
+abstract class LoanWiseDatabase : RoomDatabase() {
+    abstract fun assessmentDao(): AssessmentDao
 
     companion object {
         @Volatile
-        private var INSTANCE: SegmentIQDatabase? = null
+        private var INSTANCE: LoanWiseDatabase? = null
 
-        fun getInstance(context: Context): SegmentIQDatabase {
+        fun getInstance(context: Context): LoanWiseDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
                     context.applicationContext,
-                    SegmentIQDatabase::class.java,
-                    "segmentiq_analytics.db"
+                    LoanWiseDatabase::class.java,
+                    "loanwise_assessments.db"
                 ).build().also { INSTANCE = it }
             }
         }
