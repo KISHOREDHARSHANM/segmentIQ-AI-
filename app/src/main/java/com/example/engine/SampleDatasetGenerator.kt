@@ -1,0 +1,92 @@
+package com.example.engine
+
+/**
+ * Optional, explicitly labeled sample retail dataset.
+ * Loaded ONLY when the user taps "Load Sample Dataset" so the dashboard stays
+ * strictly empty until real data is uploaded or explicitly selected.
+ */
+object SampleDatasetGenerator {
+    val sampleCsv: String = """
+        CustomerID,Age,Gender,AnnualIncome,SpendingScore,PurchaseFrequency,TotalPurchaseAmount,LastPurchaseDate,ProductCategory
+        CUST-001,24,Female,18,79,14,1850,2026-12-18,Fashion
+        CUST-002,22,Male,19,82,15,2120,2026-12-20,Electronics
+        CUST-003,31,Female,21,76,12,1640,2026-12-15,Beauty
+        CUST-004,35,Male,24,18,3,420,2026-07-02,Home
+        CUST-005,46,Female,25,14,2,310,2026-05-19,Groceries
+        CUST-006,29,Female,28,85,16,2490,2026-12-22,Fashion
+        CUST-007,52,Male,29,21,4,560,2026-08-11,Home
+        CUST-008,26,Male,32,74,13,1980,2026-12-14,Sports
+        CUST-009,44,Female,34,29,5,740,2026-09-04,Beauty
+        CUST-010,38,Male,37,35,6,920,2026-10-08,Electronics
+        CUST-011,48,Female,42,46,7,1450,2026-11-12,Home
+        CUST-012,33,Male,46,52,9,1890,2026-11-28,Sports
+        CUST-013,41,Female,48,49,8,1620,2026-11-22,Fashion
+        CUST-014,27,Male,51,55,10,2150,2026-12-03,Electronics
+        CUST-015,55,Female,53,44,7,1580,2026-11-15,Groceries
+        CUST-016,36,Male,56,51,9,2040,2026-12-01,Sports
+        CUST-017,43,Female,59,48,8,1870,2026-11-19,Beauty
+        CUST-018,30,Male,61,58,11,2460,2026-12-09,Electronics
+        CUST-019,49,Female,62,42,6,1490,2026-10-30,Home
+        CUST-020,39,Male,65,50,9,2180,2026-12-04,Fashion
+        CUST-021,34,Female,74,88,18,6840,2026-12-23,Luxury
+        CUST-022,29,Male,78,91,20,7520,2026-12-24,Electronics
+        CUST-023,41,Female,82,84,17,6950,2026-12-19,Fashion
+        CUST-024,37,Male,86,79,15,6420,2026-12-16,Luxury
+        CUST-025,32,Female,92,93,22,8890,2026-12-25,Luxury
+        CUST-026,45,Male,95,86,19,8240,2026-12-21,Electronics
+        CUST-027,36,Female,104,90,21,9450,2026-12-24,Luxury
+        CUST-028,42,Male,112,82,18,9120,2026-12-20,Electronics
+        CUST-029,48,Female,76,16,3,680,2026-06-14,Home
+        CUST-030,54,Male,81,22,4,890,2026-07-21,Groceries
+        CUST-031,39,Female,85,19,3,760,2026-06-29,Fashion
+        CUST-032,47,Male,89,25,4,1040,2026-08-05,Electronics
+        CUST-033,51,Female,96,15,2,590,2026-05-12,Home
+        CUST-034,43,Male,101,27,5,1210,2026-08-29,Sports
+        CUST-035,58,Female,108,18,3,820,2026-06-08,Luxury
+        CUST-036,40,Male,118,23,4,1190,2026-07-31,Electronics
+        CUST-037,25,Female,22,81,14,1990,2026-12-17,Beauty
+        CUST-038,28,Male,27,77,13,1820,2026-12-12,Sports
+        CUST-039,50,Female,20,16,2,340,2026-04-28,Groceries
+        CUST-040,61,Male,23,19,3,410,2026-06-01,Home
+        CUST-041,34,Female,52,49,8,1760,2026-11-26,Fashion
+        CUST-042,45,Male,58,53,9,2110,2026-12-06,Sports
+        CUST-043,31,Female,84,89,19,7650,2026-12-23,Luxury
+        CUST-044,38,Male,99,87,20,8680,2026-12-22,Electronics
+        CUST-045,53,Female,91,20,3,740,2026-06-22,Home
+        CUST-046,44,Male,79,24,4,950,2026-08-14,Groceries
+        CUST-047,33,Female,49,54,10,2090,2026-12-02,Beauty
+        CUST-048,29,Male,63,56,10,2310,2026-12-08,Electronics
+        CUST-049,23,Female,,78,13,1880,2026-12-18,Fashion
+        CUST-050,37,Male,88,85,18,7420,2026-12-21,Luxury
+        CUST-051,42,Female,55,,8,1690,2026-11-20,Home
+        CUST-052,46,Male,94,21,3,860,2026-07-09,Electronics
+        CUST-053,30,Female,77,86,17,6790,2026-12-19,Fashion
+        CUST-054,56,Male,26,17,2,390,2026-05-05,Groceries
+        CUST-055,35,Female,60,51,9,1940,2026-11-30,Beauty
+        CUST-056,41,Male,106,88,21,9320,2026-12-24,Luxury
+        CUST-057,28,Female,30,83,15,2210,2026-12-20,Fashion
+        CUST-058,49,Male,83,18,3,720,2026-06-17,Home
+        CUST-059,36,Female,47,48,8,1640,2026-11-25,Beauty
+        CUST-059,36,Female,47,48,8,1640,2026-11-25,Beauty
+        CUST-061,32,Male,115,91,23,10450,2026-12-25,Luxury
+        CUST-062,44,Female,54,45,7,1510,2026-11-18,Home
+        CUST-063,27,Male,21,75,12,1710,2026-12-15,Sports
+        CUST-064,51,Female,28,22,4,520,2026-07-28,Groceries
+        CUST-065,39,Male,90,83,17,7380,2026-12-21,Electronics
+        CUST-066,47,Female,97,24,4,1080,2026-08-03,Luxury
+        CUST-067,33,Male,57,57,11,2390,2026-12-07,Sports
+        CUST-068,42,Female,64,47,8,1830,2026-11-24,Fashion
+        CUST-069,25,Male,19,80,14,1930,2026-12-19,Electronics
+        CUST-070,57,Female,22,13,2,290,2026-04-20,Home
+        CUST-071,38,Male,80,87,19,7590,2026-12-23,Luxury
+        CUST-072,45,Female,86,16,3,640,2026-06-11,Fashion
+        CUST-073,31,Male,50,53,9,1920,2026-12-01,Sports
+        CUST-074,40,Female,59,49,8,1780,2026-11-27,Beauty
+        CUST-075,26,Male,24,84,15,2140,2026-12-21,Electronics
+        CUST-076,52,Female,29,19,3,480,2026-06-25,Groceries
+        CUST-077,35,Male,96,89,20,8620,2026-12-24,Luxury
+        CUST-078,48,Female,102,21,4,980,2026-07-16,Home
+        CUST-079,34,Male,62,55,10,2270,2026-12-05,Electronics
+        CUST-080,43,Female,51,46,7,1560,2026-11-17,Fashion
+    """.trimIndent()
+}

@@ -1,0 +1,6 @@
+{
+  "name": "SegmentIQ AI",
+  "description": "AI-Powered Customer Segmentation and Business Intelligence Platform with real K-Means clustering, data cleaning, visual analytics, marketing insights, and report export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
